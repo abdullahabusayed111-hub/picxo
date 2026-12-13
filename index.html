@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picxo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f0;--ink:#14211f;--teal:#0f766e;--sun:#f2b632;--card:#fff;--mute:#5b6b68;--line:#d6ddd8}
+@media (prefers-color-scheme:dark){:root{--bg:#101917;--ink:#eaf1ee;--teal:#3fb8ab;--card:#18242a;--mute:#9db0ab;--line:#2b3b38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Bengali',system-ui,sans-serif;line-height:1.5}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:28px;letter-spacing:-1px}
+.logo b{background:var(--sun);color:#14211f;padding:0 6px;border-radius:6px}
+button,.btn{font:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:600}
+button.main{background:var(--teal);color:#fff;border-color:var(--teal)}
+button.danger{border-color:#b42318;color:#b42318}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.hero{padding:34px 0 22px}
+.hero h1{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(34px,7vw,64px);line-height:1.05;margin:0 0 10px;letter-spacing:-2px}
+.hero p{color:var(--mute);max-width:520px;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0}
+.grid{columns:3 240px;column-gap:14px}
+.pic{break-inside:avoid;margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pic img{width:100%;display:block}
+.pic .row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;font-size:14px}
+.pic .row span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pic .acts{display:flex;gap:6px}
+.pic .acts button{padding:4px 10px;font-size:13px;border-width:1px}
+.tag{font-size:12px;background:var(--sun);color:#14211f;padding:1px 8px;border-radius:99px;font-weight:600}
+.empty{padding:40px 10px;color:var(--mute);text-align:center}
+h2{font-family:'Bricolage Grotesque',sans-serif;margin:28px 0 10px}
+.modal{position:fixed;inset:0;background:rgba(10,20,18,.75);display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal[hidden]{display:none}
+.box{background:var(--card);border-radius:16px;padding:22px;max-width:440px;border:2px solid var(--ink)}
+.box h3{margin-top:0;font-family:'Bricolage Grotesque',sans-serif;font-size:24px}
+.msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;max-width:90%}
+.msg[hidden]{display:none}
+footer{padding:26px 18px;text-align:center;color:var(--mute);font-size:14px}
+footer a{color:var(--teal);cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Pic<b>xo</b></div>
+  <div id="authArea"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>ছবি দিন, ছবি নিন।</h1>
+    <p>শুধু ছবির জন্য একটি জায়গা। গুগল দিয়ে লগইন করুন, আপনার ছবি আপলোড করুন, আর অন্যের ছবি ডাউনলোড করুন।</p>
+  </section>
+
+  <div class="bar" id="uploadBar" hidden>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+    <button class="main" id="pickBtn">ছবি আপলোড করুন</button>
+    <span id="upState" style="color:var(--mute)"></span>
+  </div>
+
+  <div id="adminBox" hidden>
+    <h2>অনুমোদনের অপেক্ষায় (শুধু অ্যাডমিন)</h2>
+    <div class="grid" id="pending"></div>
+  </div>
+
+  <div id="mineBox" hidden>
+    <h2>আমার ছবি</h2>
+    <div class="grid" id="mine"></div>
+  </div>
+
+  <h2>সব ছবি</h2>
+  <div class="grid" id="gallery"></div>
+  <div class="empty" id="galEmpty" hidden>এখনও কোনো ছবি নেই। প্রথম ছবিটি আপনিই দিন।</div>
+</main>
+
+<footer>
+  ছবি আপলোডের আগে অনুমোদন লাগে। <a id="termsLink">শর্তাবলি</a>
+</footer>
+
+<div class="modal" id="ageModal" hidden>
+  <div class="box">
+    <h3>আপনার বয়স কি ১৮ বা তার বেশি?</h3>
+    <p>এই সাইটে অন্যদের আপলোড করা ছবি থাকে। চালিয়ে যেতে আপনার বয়স ১৮ বা তার বেশি হতে হবে।</p>
+    <button class="main" id="ageYes">হ্যাঁ, আমার বয়স ১৮+</button>
+    <button id="ageNo">না</button>
+  </div>
+</div>
+
+<div class="modal" id="termsModal" hidden>
+  <div class="box">
+    <h3>শর্তাবলি</h3>
+    <p>১. শুধু আপনার নিজের তোলা বা অনুমতি আছে এমন ছবি দিন। অন্যের কপিরাইটের ছবি দেবেন না।</p>
+    <p>২. অশ্লীল, সহিংস, ঘৃণা ছড়ানো বা কারও ক্ষতি করে এমন ছবি নিষিদ্ধ।</p>
+    <p>৩. কারও ব্যক্তিগত ছবি তার অনুমতি ছাড়া দেবেন না।</p>
+    <p>৪. প্রতিটি ছবি প্রকাশের আগে যাচাই হয়। নিয়ম ভাঙলে ছবি মুছে ফেলা হবে এবং অ্যাকাউন্ট বন্ধ হতে পারে।</p>
+    <p>৫. কোনো ছবি আপত্তিকর মনে হলে "রিপোর্ট" বাটনে জানান।</p>
+    <button class="main" id="termsOk">বুঝেছি</button>
+  </div>
+</div>
+
+<div class="msg" id="msg" hidden></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
